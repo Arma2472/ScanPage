@@ -55,7 +55,7 @@ class _ScannerHomePageState extends State<ScannerHomePage> {
     if (doc == null) return null;
     if (_format == 'PDF') return doc.pdfBytes;
     if (doc.images.isEmpty) return null;
-    return doc.images[_imageIndex.clamp(0, doc.images.length - 1)];
+    return doc.images[_imageIndex.clamp(0, doc.images.length - 1).toInt()];
   }
 
   String get _fileName =>
