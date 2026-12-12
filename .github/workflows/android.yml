@@ -32,6 +32,9 @@ jobs:
       - name: Installer les dépendances
         run: flutter pub get
 
+      - name: Retirer le test Flutter modèle généré automatiquement
+        run: rm -f test/widget_test.dart
+
       - name: Vérifier le code Dart
         run: flutter analyze
 
