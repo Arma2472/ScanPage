@@ -44,8 +44,8 @@ class DocumentScannerService {
     );
 
     try {
+      // scanDocument renvoie toujours un DocumentScanningResult.
       final result = await scanner.scanDocument();
-      if (result == null) return null;
 
       Uint8List? pdfBytes;
       final pdfPath = result.pdf?.uri;
@@ -53,8 +53,9 @@ class DocumentScannerService {
         pdfBytes = await File(pdfPath).readAsBytes();
       }
 
+      // images est nullable si le format JPEG n'est pas demandé.
       final images = <Uint8List>[];
-      for (final imagePath in result.images) {
+      for (final imagePath in result.images ?? const <String>[]) {
         images.add(await File(imagePath).readAsBytes());
       }
 
