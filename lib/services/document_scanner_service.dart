@@ -54,7 +54,7 @@ class DocumentScannerService {
       }
 
       final images = <Uint8List>[];
-      for (final imagePath in result.images ?? <String>[]) {
+      for (final imagePath in result.images) {
         images.add(await File(imagePath).readAsBytes());
       }
 
@@ -70,7 +70,7 @@ class DocumentScannerService {
     }
   }
 
-  /// Ouvre le sélecteur système Android de partage (Quick Share, Bluetooth…).
+  /// Ouvre l'interface système Android de partage.
   Future<void> share({
     required Uint8List bytes,
     required String fileName,
@@ -88,8 +88,7 @@ class DocumentScannerService {
     );
   }
 
-  /// Tente d'abord file_picker.saveFile, puis utilise le sélecteur SAF Android
-  /// si cette fonction n'est pas prise en charge par la plateforme Android.
+  /// Enregistre le document avec le sélecteur système Android en secours.
   Future<String?> save({
     required Uint8List bytes,
     required String fileName,
@@ -116,7 +115,7 @@ class DocumentScannerService {
       );
     }
 
-    final uri = await _androidSaveChannel.invokeMethod<String>(
+    return _androidSaveChannel.invokeMethod<String>(
       'saveDocument',
       {
         'bytes': bytes,
@@ -124,6 +123,5 @@ class DocumentScannerService {
         'mimeType': mimeType,
       },
     );
-    return uri;
   }
 }
