@@ -1,0 +1,47 @@
+name: Construire l'APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compiler ScanPage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Générer le projet Android Flutter
+        run: |
+          flutter create --platforms=android --org com.uixdev --project-name scanpage .
+          mkdir -p android/app/src/main/kotlin/com/uixdev/scanpage
+          cp android_config/MainActivity.kt android/app/src/main/kotlin/com/uixdev/scanpage/MainActivity.kt
+          cp android_config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+      - name: Installer les dépendances
+        run: flutter pub get
+
+      - name: Vérifier le code Dart
+        run: flutter analyze
+
+      - name: Compiler l'APK release
+        run: flutter build apk --release
+
+      - name: Publier l'APK en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanpage-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
